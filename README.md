@@ -132,3 +132,23 @@ V2 solves the price stage using iterated best responses and the investment stage
 The capacity limit is applied to served standardized workload units separately for input and output segments. It is not yet a user-level token budget, queueing model, or a full subscription-menu mechanism. The third firm is generic; provider-like labels do not imply provider-specific parameter estimates.
 
 All defaults are illustrative. Public API list prices do not reveal marginal inference costs or confidential quality-investment costs.
+
+
+## Version 2.1 corrections and sensitivity analysis
+
+V2.1 supersedes the V2 demand and capacity description above:
+
+- **Common-denominator Logit:** for each segment, D_is = M_s * gamma_s * exp(u_is) / (1 + gamma_s * sum_j exp(u_js)). The same denominator is used for every firm, so total raw provider demand cannot exceed the potential market size. gamma_s now means provider-category attractiveness relative to the outside option; it is not a firm-specific rival multiplier.
+- **Capacity semantics:** L_is is a hard provider throughput limit for firm i and segment s. Raw demand and served workload are reported separately. It is not a per-user token budget or an API rate limit.
+- **Capacity-aware numerical optimization:** scalar best responses use a grid-bracketed search to better handle the kinks created by hard capacity constraints. Iterative convergence is checked, but a converged candidate is not a proof of global equilibrium.
+- **Dashboard correction:** the market-size slider updates market_size directly; the invalid legacy p.a assignment is removed.
+
+Run the V2.1 dashboard, tests, and sensitivity grid:
+
+```bash
+streamlit run app_v2.py
+pytest -q
+python sensitivity_v2_1.py
+```
+
+The sensitivity grid varies firm count (2/3), provider-category attractiveness (0.5/1.0/1.5), and per-segment throughput capacity (unlimited/12/7). It writes sensitivity_v2_1.csv. The values remain illustrative model outputs, not provider-specific empirical estimates.
