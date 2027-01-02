@@ -115,3 +115,18 @@ profit_i = sum_s((p_is-c_is)*Q_is) - (k_i/2)*r_i^2
 The two token classes are separate demand segments. This permits independent input/output prices. The capacity cap applies to served standardized workload units in each segment; it is not yet a user-level token budget or a complete subscription-menu model.
 
 V2 solves the price stage using iterated best responses and the investment stage using nested best responses. Convergence is checked, but iterative best responses are not guaranteed to converge for all parameter combinations. Verify results from alternative starting prices and parameter perturbations before treating them as research findings. The third firm is generic; provider-like labels do not imply provider-specific parameter estimates.
+
+
+### V2 demand specification (logit market shares)
+
+For firm i and token segment s:
+
+\`u_is = theta_s(q_i0+r_i) - beta_s*p_is\`
+
+\`D_is = M_s * exp(u_is) / [1 + exp(u_is) + gamma_s*sum_{j != i} exp(u_js)]\`
+
+\`Q_is = min(D_is, L_is)\`
+
+The outside option is represented by the 1 in the denominator. The gamma parameter weights rival alternatives. With gamma=1 this is the standard symmetric logit denominator; adding a firm adds another alternative and redistributes a fixed segment market size rather than creating a new market for every entrant. Input and output token workloads are separate segments with independent prices and capacity limits.
+
+The numerical solver uses nested iterated best responses. The reported equilibrium is a converged numerical candidate, not a formal global-equilibrium proof. Check convergence from multiple starting prices and investment levels for serious empirical work.
