@@ -89,3 +89,46 @@ It reports equilibrium decisions, quantities, revenues, operating profits, inves
 ## Citation and reproducibility
 
 Please cite this repository when reusing the code. Record the exact parameter set and date for every reported scenario. Never label illustrative model outputs as actual company profits or costs.
+
+
+## Version 2: separate input/output token prices, usage caps, and third-firm entry
+
+V2 is implemented in separate files so the original model remains intact:
+- \`model_v2.py\`: numerical two- or three-firm sequential game
+- \`app_v2.py\`: interactive Streamlit dashboard
+- \`tests/test_model_v2.py\`: model checks
+
+Run the new dashboard and tests:
+
+\`\`\`bash
+streamlit run app_v2.py
+pytest -q
+\`\`\`
+
+### Demand and market shares
+
+For firm i and token segment s (input or output), define utility:
+
+\`u_is = theta_s(q_i0+r_i) - beta_s*p_is\`
+
+Demand follows a differentiated logit model with an outside option:
+
+\`D_is = M_s * exp(u_is) / [1 + exp(u_is) + gamma_s*sum_{j != i} exp(u_js)]\`
+
+Served demand is subject to a hard capacity limit:
+
+\`Q_is = min(D_is, L_is)\`
+
+Profit is:
+
+\`profit_i = sum_s((p_is-c_is)*Q_is) - (k_i/2)*r_i^2\`
+
+The input and output token classes are separate demand segments. This permits independent input/output prices and separate capacity limits. The logit denominator redistributes a fixed market size across firms and an outside option; entry by a third provider therefore changes market shares rather than mechanically creating a new market for each firm. The parameter gamma weights rival alternatives.
+
+### Numerical method and limitations
+
+V2 solves the price stage using iterated best responses and the investment stage using nested best responses. Convergence is checked, but iterative best responses are not guaranteed to converge for all parameter combinations. The result is a converged numerical candidate, not a formal global-equilibrium proof. For research use, test multiple starting points and parameter perturbations.
+
+The capacity limit is applied to served standardized workload units separately for input and output segments. It is not yet a user-level token budget, queueing model, or a full subscription-menu mechanism. The third firm is generic; provider-like labels do not imply provider-specific parameter estimates.
+
+All defaults are illustrative. Public API list prices do not reveal marginal inference costs or confidential quality-investment costs.
