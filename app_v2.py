@@ -16,10 +16,10 @@ with st.sidebar:
     a=st.slider("Base demand per segment",2.,30.,10.,.5)
     bi=st.slider("Input own-price sensitivity",.2,6.,2.,.1)
     bo=st.slider("Output own-price sensitivity",.2,6.,2.,.1)
-    gi=st.slider("Input cross-price substitution",0.,2.,.6,.05)
-    go=st.slider("Output cross-price substitution",0.,2.,.6,.05)
-    ti=st.slider("Input quality sensitivity",0.,5.,2.,.1)
-    to=st.slider("Output quality sensitivity",0.,5.,2.,.1)
+    gi=st.slider("Input rival-attractiveness weight",0.,2.,1.,.05)
+    go=st.slider("Output rival-attractiveness weight",0.,2.,1.,.05)
+    ti=st.slider("Input quality sensitivity",.01,.5,.08,.01)
+    to=st.slider("Output quality sensitivity",.01,.5,.08,.01)
     st.header("Usage caps")
     caps=st.checkbox("Enable usage caps",True)
     ci=st.number_input("Input cap per firm",min_value=.1,value=7.,step=.5) if caps else float("inf")
@@ -34,7 +34,7 @@ with st.sidebar:
         with st.expander(label,expanded=(i==0)):
             p.cost[i,0]=st.number_input("Input marginal cost",0.,20.,2.,.1,key=f"ci{i}")
             p.cost[i,1]=st.number_input("Output marginal cost",0.,20.,2.,.1,key=f"co{i}")
-            p.invest_cost[i]=st.number_input("Quality investment coefficient",.1,30.,4.,.1,key=f"k{i}")
+            p.invest_cost[i]=st.number_input("Quality investment coefficient",.1,30.,8.,.1,key=f"k{i}")
             p.initial_quality[i]=st.number_input("Initial quality",0.,10.,0.,.1,key=f"q{i}")
 
 try:
@@ -67,9 +67,9 @@ except Exception as exc:
 with st.expander("Model equations"):
     st.markdown(r"""
     For firm i and segment s (input/output):
-    $$D_{is}=a_{is}+\\theta_s(q_{i0}+r_i)-\\beta_s p_{is}
-    +\\gamma_s\\frac{1}{N-1}\\sum_{j\\ne i}p_{js}$$
-    $$Q_{is}=\\min\\{\\max(D_{is},0),L_{is}\\}$$
+    $u_{is}=\\theta_s(q_{i0}+r_i)-\\beta_s p_{is}$
+    $D_{is}=M_s\\frac{e^{u_{is}}}{1+e^{u_{is}}+\\gamma_s\\sum_{j\\ne i}e^{u_{js}}}$
+    $Q_{is}=\\min\\{D_{is},L_{is}\\}$
     $$\\pi_i=\\sum_s(p_{is}-c_{is})Q_{is}-\\frac{k_i}{2}r_i^2$$
     Firms choose investment first, then input/output prices simultaneously.
     """)
