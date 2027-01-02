@@ -67,10 +67,10 @@ except Exception as exc:
 with st.expander("Model equations"):
     st.markdown(r"""
     For firm i and segment s (input/output):
-    $u_{is}=\\theta_s(q_{i0}+r_i)-\\beta_s p_{is}$
-    $D_{is}=M_s\\frac{e^{u_{is}}}{1+e^{u_{is}}+\\gamma_s\\sum_{j\\ne i}e^{u_{js}}}$
-    $Q_{is}=\\min\\{D_{is},L_{is}\\}$
-    $$\\pi_i=\\sum_s(p_{is}-c_{is})Q_{is}-\\frac{k_i}{2}r_i^2$$
+    $u_{is}=\theta_s(q_{i0}+r_i)-\beta_s p_{is}$
+    $D_{is}=M_s\frac{e^{u_{is}}}{1+e^{u_{is}}+\gamma_s\sum_{j\ne i}e^{u_{js}}}$
+    $Q_{is}=\min\{D_{is},L_{is}\}$
+    $$\pi_i=\sum_s(p_{is}-c_{is})Q_{is}-\frac{k_i}{2}r_i^2$$
     Firms choose investment first, then input/output prices simultaneously.
     """)
 st.caption("The capacity cap applies to served standardized workload units separately in each token segment.")
