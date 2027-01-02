@@ -80,10 +80,13 @@ def _global_bounded_max(fun, lo, hi, grid_size=41):
     vals = np.array([fun(x) for x in grid])
     k = int(np.argmax(vals))
     candidates = [(float(vals[k]), float(grid[k]))]
-    if k > 0 and k < grid_size - 1:
-        opt = minimize_scalar(lambda x: -fun(x), bounds=(grid[k-1], grid[k+1]),
-                              method="bounded", options={"xatol": 1e-7, "maxiter": 100})
-        candidates.append((-float(opt.fun), float(opt.x)))
+    if grid_size > 1:
+        left = grid[max(k - 1, 0)]
+        right = grid[min(k + 1, grid_size - 1)]
+        if right > left:
+            opt = minimize_scalar(lambda x: -fun(x), bounds=(left, right),
+                                  method="bounded", options={"xatol": 1e-7, "maxiter": 100})
+            candidates.append((-float(opt.fun), float(opt.x)))
     candidates.extend([(float(vals[0]), lo), (float(vals[-1]), hi)])
     return max(candidates, key=lambda z: z[0])[1]
 
