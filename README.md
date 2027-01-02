@@ -89,3 +89,29 @@ It reports equilibrium decisions, quantities, revenues, operating profits, inves
 ## Citation and reproducibility
 
 Please cite this repository when reusing the code. Record the exact parameter set and date for every reported scenario. Never label illustrative model outputs as actual company profits or costs.
+
+
+## Version 2: separate input/output token prices, usage caps, and third-firm entry
+
+V2 is implemented in separate files so the original model remains intact:
+- \`model_v2.py\`: numerical two- or three-firm sequential game
+- \`app_v2.py\`: Streamlit dashboard
+- \`tests/test_model_v2.py\`: model checks
+
+Run:
+\`\`\`bash
+streamlit run app_v2.py
+pytest -q
+\`\`\`
+
+For firm i and token segment s (input or output):
+\`\`\`
+D_is = a_is + theta_s(q_i0+r_i) - beta_s*p_is
+       + gamma_s*mean(p_js, j != i)
+Q_is = min(max(D_is, 0), L_is)
+profit_i = sum_s((p_is-c_is)*Q_is) - (k_i/2)*r_i^2
+\`\`\`
+
+The two token classes are separate demand segments. This permits independent input/output prices. The capacity cap applies to served standardized workload units in each segment; it is not yet a user-level token budget or a complete subscription-menu model.
+
+V2 solves the price stage using iterated best responses and the investment stage using nested best responses. Convergence is checked, but iterative best responses are not guaranteed to converge for all parameter combinations. Verify results from alternative starting prices and parameter perturbations before treating them as research findings. The third firm is generic; provider-like labels do not imply provider-specific parameter estimates.
