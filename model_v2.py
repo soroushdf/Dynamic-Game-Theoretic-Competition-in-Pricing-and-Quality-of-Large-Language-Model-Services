@@ -51,6 +51,22 @@ def firm_profit(i,prices,r,p):
     gross=sum((prices[i,s]-p.cost[i,s])*served_quantity(i,s,prices,r,p) for s in range(2))
     return float(gross-.5*p.invest_cost[i]*r[i]**2)
 
+def _best_response_price(intercept,beta,cost,capacity,price_max):
+    # Exact candidate comparison avoids bounded scalar optimizers being trapped
+    # on the flat zero-demand tail of the capped/uncapped profit function.
+    choke=max(0.0,intercept/beta)
+    uncapped=(intercept+beta*cost)/(2.0*beta)
+    cap_kink=(intercept-capacity)/beta if np.isfinite(capacity) else -np.inf
+    candidates=[0.0,price_max,min(max(cost,0.0),price_max),
+                min(max(uncapped,0.0),price_max),
+                min(max(cap_kink,0.0),price_max),
+                min(max(choke,0.0),price_max)]
+    def profit(price):
+        demand=max(0.0,intercept-beta*price)
+        quantity=min(demand,capacity)
+        return (price-cost)*quantity
+    return float(max(candidates,key=profit))
+
 def solve_price_equilibrium(r,p,initial_prices=None,tol=1e-7,max_iter=500):
     p.validate()
     prices=np.tile(np.mean(p.cost,axis=1)[:,None]+1.,(1,2)) if initial_prices is None else np.array(initial_prices,dtype=float).copy()
@@ -62,13 +78,8 @@ def solve_price_equilibrium(r,p,initial_prices=None,tol=1e-7,max_iter=500):
                 rivals=[j for j in range(p.n) if j!=i]
                 cross=float(np.mean(old[rivals,s]))
                 intercept=p.a[i,s]+p.theta[s]*(p.initial_quality[i]+r[i])+p.gamma[s]*cross
-                beta=float(p.beta[s]); cap=float(p.capacity[i,s]); cost=float(p.cost[i,s])
-                def neg_profit(price):
-                    qty=min(max(0.,intercept-beta*price),cap)
-                    return -((price-cost)*qty)
-                opt=minimize_scalar(neg_profit,bounds=(0.,p.price_max),method="bounded",
-                                    options={"xatol":1e-9,"maxiter":200})
-                new[i,s]=float(opt.x)
+                new[i,s]=_best_response_price(intercept,float(p.beta[s]),float(p.cost[i,s]),
+                                               float(p.capacity[i,s]),p.price_max)
         prices=new
         if np.max(np.abs(prices-old))<tol: break
     else: raise RuntimeError("Price best-response iteration did not converge.")
