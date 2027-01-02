@@ -30,6 +30,8 @@ class V2Parameters:
             if np.asarray(arr).shape!=shape: raise ValueError(f"{name} must have shape {shape}.")
         if np.any(self.a<=0) or np.any(self.beta<=0) or np.any(self.gamma<0) or np.any(self.theta<0):
             raise ValueError("Invalid demand parameters.")
+        if np.any(self.gamma*(n-1) >= 2*self.beta):
+            raise ValueError("For stable price best responses require gamma_s*(N-1) < 2*beta_s in each segment.")
         if np.any(self.cost<0) or np.any(self.invest_cost<=0) or np.any(self.capacity<=0):
             raise ValueError("Costs and capacities must be nonnegative/positive.")
 
@@ -41,7 +43,7 @@ def default_parameters(n=2, cap_input=np.inf, cap_output=np.inf):
 
 def raw_demand(i,s,prices,r,p):
     rivals=[j for j in range(p.n) if j!=i]
-    cross=float(np.mean(prices[rivals,s]))
+    cross=float(np.sum(prices[rivals,s]))
     return float(p.a[i,s]+p.theta[s]*(p.initial_quality[i]+r[i])-p.beta[s]*prices[i,s]+p.gamma[s]*cross)
 
 def served_quantity(i,s,prices,r,p):
@@ -76,7 +78,7 @@ def solve_price_equilibrium(r,p,initial_prices=None,tol=1e-7,max_iter=500):
         for i in range(p.n):
             for s in range(2):
                 rivals=[j for j in range(p.n) if j!=i]
-                cross=float(np.mean(old[rivals,s]))
+                cross=float(np.sum(old[rivals,s]))
                 intercept=p.a[i,s]+p.theta[s]*(p.initial_quality[i]+r[i])+p.gamma[s]*cross
                 new[i,s]=_best_response_price(intercept,float(p.beta[s]),float(p.cost[i,s]),
                                                float(p.capacity[i,s]),p.price_max)
