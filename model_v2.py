@@ -40,7 +40,7 @@ class V2Parameters:
 def default_parameters(n=2,cap_input=np.inf,cap_output=np.inf):
     if n not in (2,3): raise ValueError("n must be 2 or 3")
     return V2Parameters(np.array([100.,100.]),np.array([.35,.35]),np.array([1.,1.]),
-        np.array([.8,.8]),np.full((n,2),2.),np.full(n,4.),np.zeros(n),
+        np.array([.08,.08]),np.full((n,2),2.),np.full(n,8.),np.zeros(n),
         np.tile([cap_input,cap_output],(n,1)))
 
 def utilities(prices,r,p,s):
